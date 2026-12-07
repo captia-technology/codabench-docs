@@ -85,10 +85,10 @@ export function crearGoogleFalso({ proyecto = 'captia-pruebas', ahora = () => Da
     if (url.hostname === 'sts.googleapis.com') {
       const d = JSON.parse(cuerpo);
       if (d.subjectToken !== 'oidc-de-vercel') return respuesta(401, { error: 'invalid_grant' });
-      return respuesta(200, { access_token: 'federado-falso', expires_in: 3600 });
+      return respuesta(200, { access_token: 'federado', expires_in: 3600 });
     }
     if (url.hostname === 'iamcredentials.googleapis.com') {
-      if (auth !== 'Bearer federado-falso') return respuesta(403, {});
+      if (auth !== 'Bearer federado') return respuesta(403, {});
       return respuesta(200, { accessToken: 'token-falso', expireTime: new Date(ahora() + 3600_000).toISOString() });
     }
 

@@ -8,7 +8,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, ex
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { comparar, copiarModulo, huellaModulo, leerOrigen, sellar, verificar } from '../sync.mjs';
+import { comparar, copiarModulo, huellaModulo, leerOrigen, listar as listarTodo, sellar, verificar } from '../sync.mjs';
 
 const MODULO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const temporal = mkdtempSync(join(tmpdir(), 'acceso-sync-'));
@@ -115,4 +115,23 @@ test('actualizar (copiarModulo): sustituye acceso/ y el stub, borra lo sobrante 
   assert.equal(existsSync(join(destino, 'acceso', 'sobrante.mjs')), false);
   assert.equal(readFileSync(join(destino, 'docs', 'pagina.md'), 'utf8'), '# contenido');
   assert.deepEqual(await fallos(destino), []);
+});
+
+test('el módulo no contiene nada con forma de credencial (lo copian repos con detectores de secretos)', () => {
+  // Los mismos patrones genéricos que usan los detectores de los repositorios que copian el módulo
+  // (por ejemplo `scripts/checks.py` de CAPTIA-BMS-MLOPS). Un valor ficticio de prueba que los
+  // dispara rompe el CI de otro repo: aquí falla antes.
+  const patrones = [
+    /(password|passwd|secret|token|api[_-]?key)\s*[=:]\s*['"][^'"\s]{12,}['"]/i,
+    /-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----/,
+    /AIza[0-9A-Za-z_-]{35}/,
+    /gh[pousr]_[A-Za-z0-9]{30,}/,
+  ];
+  const hallazgos = [];
+  for (const ruta of listarTodo(MODULO)) {
+    readFileSync(join(MODULO, ruta), 'utf8').split('\n').forEach((linea, i) => {
+      if (patrones.some((p) => p.test(linea))) hallazgos.push(`${ruta}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(hallazgos, []);
 });

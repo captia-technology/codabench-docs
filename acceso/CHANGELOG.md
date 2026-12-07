@@ -4,6 +4,16 @@ Cada versión publicada lleva la huella SHA-256 de su contenido (`node acceso/sy
 Una versión sellada **no cambia**: `sync.mjs sellar` se niega. Un cambio, por pequeño que sea, es
 una versión nueva. Procedimiento: `docs-meta/13-estandar-acceso-documentaciones.md`, sección 8.
 
+## 1.0.1 — 2026-12-07
+
+sha256: `c9009858648a29e7a52df463e813e0eb8dc05c613693bcd32590a0a3c7a6bcf7`
+
+Solo pruebas; no cambia el comportamiento ni obliga a redesplegar.
+
+- Dos valores ficticios de las pruebas (`acceso/pruebas/`) tenían forma de credencial y los
+  rechazaba el detector de secretos de un repositorio que copia el módulo (CAPTIA-BMS-MLOPS). Se
+  acortan, y una prueba nueva impide que vuelva a pasar.
+
 ## 1.0.0 — 2026-12-07
 
 sha256: `5a2ac1a3568ab1216ec0af21619b62a8dcd1b5fd8ce25d334777a7cc7fffcc36`

@@ -22,7 +22,7 @@ export function claveFicticia() {
 /** Entorno de un despliegue con clave transitoria contra el Google falso. */
 export const entornoPruebas = (extra = {}) => ({
   DOCS_FIREBASE_PROYECTO: 'captia-pruebas',
-  DOCS_FIREBASE_API_KEY: 'clave-web-de-pruebas',
+  DOCS_FIREBASE_API_KEY: 'clave-web',
   DOCS_GCP_CLAVE: claveFicticia(),
   DOCS_AUTZ_SECRETO: SECRETO,
   ...extra,
