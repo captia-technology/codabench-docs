@@ -4,6 +4,9 @@
   "private": true,
   "description": "Guía de creación y mantenimiento de competiciones en Codabench",
   "scripts": {
+    "verificar": "node acceso/sync.mjs verificar && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"acceso/pruebas/*.test.mjs\"",
+    "verificar:emulador": "firebase emulators:exec --config acceso/pruebas/firebase.json --project demo-captia-docs --only auth,firestore \"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test acceso/pruebas/emulador.test.mjs\"",
+    "verificar:e2e": "firebase emulators:exec --config acceso/pruebas/firebase.json --project demo-captia-docs --only auth,firestore \"node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON acceso/pruebas/e2e.mjs\"",
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",

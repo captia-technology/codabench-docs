@@ -230,32 +230,28 @@ que puede romper la validación de todas las páginas, no dispara ningún build 
 
 ### Acceso
 
-La guía pide usuario y contraseña en un formulario propio, `/acceso`, con el diseño de la guía.
-La puerta es [`middleware.js`](middleware.js), que Vercel ejecuta antes de servir cualquier
-fichero; al entrar deja una cookie de sesión de 30 días, y «Salir», en la barra, la borra. Es el
-mismo control que el del manual de captia.ai, y **la lista de quién entra es la misma**. Dos
-variables del proyecto en Vercel:
+La guía aplica el **estándar obligatorio de acceso a las documentaciones de CAPTIA**: se entra en
+`/acceso` con la **cuenta de captia.ai** y entra cualquier persona con acceso legítimo a captia.ai
+(sitio `GENERAL`). Dar o quitar acceso se hace en captia.ai, nunca aquí. «Salir», en la barra,
+cierra la sesión de la guía.
 
-| Variable | Qué es |
+| Fichero | Qué es |
 |---|---|
-| `DOCS_ACCESOS` | Quién entra: una entrada por cliente, separadas por comas, con hashes y no contraseñas. El mismo valor que en el proyecto del manual de captia.ai. Tipo *Config*, no *Secret*, porque hay que poder editarla |
-| `DOCS_SESION_SECRETO` | Firma las cookies de sesión. Propio de este proyecto. Tipo *Secret*. Cambiarlo cierra la sesión de todos |
+| `acceso/` | Copia del módulo canónico del estándar (`my-qa-captia-ai-app`). **No se edita aquí**: se actualiza con `node acceso/sync.mjs actualizar --canonico <clon de my-qa>` |
+| [`middleware.js`](middleware.js) | El stub estándar, idéntico en todas las documentaciones: no se edita |
+| [`acceso.config.mjs`](acceso.config.mjs) | Lo único propio: `GENERAL` y los textos de la pantalla de acceso |
 
-```bash
-python scripts/credencial_cliente.py cliente-a   # contraseña nueva y la entrada para DOCS_ACCESOS
-python scripts/credencial_cliente.py --secreto   # valor para DOCS_SESION_SECRETO
-```
+Las variables de Vercel están en la norma (`my-qa-captia-ai-app/docs-meta/13-estandar-acceso-documentaciones.md`,
+sección 7); la única propia de este proyecto es `DOCS_AUTZ_SECRETO`, distinta en Production y
+Preview (`node acceso/sync.mjs secreto | vercel env add DOCS_AUTZ_SECRETO <entorno>`). Si falta
+alguna, el sitio se cierra; nunca se abre. Con `npm start` no se ve nada de esto: el servidor de
+desarrollo de Docusaurus no ejecuta el middleware; `npm run verificar:e2e` sí.
 
-Cualquier cambio en las variables exige **redesplegar producción** desde el panel: solo llegan a
-los despliegues nuevos. Si faltan o están mal formadas, no entra nadie; el sitio nunca se abre por
-un fallo de configuración. Con `npm start` no se ve nada de esto: el servidor de desarrollo de
-Docusaurus no ejecuta el middleware.
-
-> **La credencial cierra el sitio, no el contenido.** El repositorio sigue siendo público: todo lo
-> que la guía enseña se lee en GitHub sin credencial, así que las reglas de qué no puede salir no
-> cambian en nada. Puesta en marcha, alta, baja y límites en
+> **El control de acceso cierra el sitio, no el contenido.** El repositorio sigue siendo público:
+> todo lo que la guía enseña se lee en GitHub, así que las reglas de qué no puede salir no cambian
+> en nada. Lo propio de este repositorio —el módulo público, el CI sin acceso al canónico, el
+> dominio fuera del perímetro de la sesión compartida— en
 > [`docs-meta/06-control-de-acceso.md`](docs-meta/06-control-de-acceso.md).
-
 ### Dos trampas de Vercel
 
 **1. El orden de los commits decide si se publica.** `vercel.json` trae un `ignoreCommand` que
@@ -265,7 +261,8 @@ o `.claude/`). Compara **únicamente el último commit contra su padre**:
 ```
 git rev-parse HEAD^ >/dev/null 2>&1 || exit 1
 git diff --quiet HEAD^ HEAD -- docs src static docusaurus.config.js sidebars.js \
-                               package.json package-lock.json vercel.json middleware.js
+                               package.json package-lock.json vercel.json middleware.js \
+                               acceso acceso.config.mjs acceso-marcas.mjs
 ```
 
 Convenio de Vercel: código 0 = saltar el build, 1 = construir. La primera línea es la red de
@@ -279,7 +276,8 @@ Comprobarlo antes es una línea:
 
 ```bash
 git diff --quiet HEAD^ HEAD -- docs src static docusaurus.config.js sidebars.js \
-  package.json package-lock.json vercel.json middleware.js && echo "SALTA" || echo "CONSTRUYE"
+  package.json package-lock.json vercel.json middleware.js acceso acceso.config.mjs acceso-marcas.mjs \
+  && echo "SALTA" || echo "CONSTRUYE"
 ```
 
 **2. `vercel.json` no admite comentarios ni claves inventadas.** JSON no tiene comentarios, y
@@ -352,11 +350,12 @@ existiendo, pero Vercel pide iniciar sesión en su cuenta antes de llegar siquie
 | `python scripts/check_fuentes.py` | Que las URL externas que cita la guía sigan vivas. De red, a mano |
 | `python scripts/check_codabench.py` | ¿Sigue siendo v1.31.2 la versión contrastada? De red, a mano |
 | `python scripts/check_codabench.py --fijar` | Cierra el ciclo tras revisar: sube la etiqueta de versión donde aparece |
-| `node --test scripts/acceso.test.mjs` | Pruebas del control de acceso — **también en CI** |
+| `npm run verificar` | Control de acceso: integridad del módulo, sus pruebas y la batería del sitio — **también en CI** |
+| `npm run verificar:emulador` | La misma batería contra Firebase emulado (local; firebase-tools y Java 21) |
+| `npm run verificar:e2e` | El build servido detrás del middleware, con `check_dominio.py --local` (local, tras el build) |
 | `python scripts/test_puntuacion.py` | Pruebas del programa de puntuación genérico de `static/plantillas/` — **también en CI** |
 | `node --test scripts/preparar.test.mjs scripts/zip.test.mjs` | Pruebas de la herramienta «Preparar los ficheros», con prueba cruzada contra Python — **también en CI** |
-| `python scripts/credencial_cliente.py <cliente>` | Credencial nueva y su entrada para `DOCS_ACCESOS`; con `--check`, valida la lista; con `--secreto`, el secreto de sesión |
-| `DOCS_CREDENCIAL=equipo:… python scripts/check_dominio.py` | El sitio publicado: cerrado sin credencial y bien servido con ella. De red, a mano |
+| `DOCS_CORREO=<cuenta> python scripts/check_dominio.py` | El sitio publicado: cerrado sin sesión y bien servido entrando con una cuenta de captia.ai. De red, a mano |
 | `npm run build` | Build de producción, **sin `--locale`** |
 
 Los tres que **escriben** en el árbol —`build_nav.py`, `add_frontmatter.py` y
@@ -423,7 +422,7 @@ llaves llegan tarde o temprano.
 [trampa 1](#dos-trampas-de-vercel). Y comprueba que la *Production Branch* del proyecto de Vercel
 es la rama a la que estás empujando.
 
-**Con `npm start` no pide credencial y «Salir» da 404.** Es lo esperado: el servidor de
+**Con `npm start` no pide la cuenta y «Salir» da 404.** Es lo esperado: el servidor de
 desarrollo no ejecuta `middleware.js`; solo lo hace Vercel.
 
 **El sitio carga sin estilos.** Síntoma clásico de un `baseUrl` que no coincide con la ruta en la

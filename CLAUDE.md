@@ -25,16 +25,16 @@ Este fichero es un índice, no un manual. El detalle vive donde se carga solo cu
 
 ## Lo mínimo que hay que saber
 
-**El repositorio es público, aunque el sitio pida credencial.** La guía se sirve tras un
-formulario de acceso (`middleware.js`; alta, baja y el porqué en
+**El repositorio es público, aunque el sitio pida la cuenta de captia.ai.** La guía se sirve tras el
+control de acceso estándar de CAPTIA (ver «Acceso» abajo y
 [`docs-meta/06-control-de-acceso.md`](docs-meta/06-control-de-acceso.md)), pero todo lo que
-enseña está en `docs/` y se lee en GitHub sin credencial: **la credencial cierra el sitio, no el
+enseña está en `docs/` y se lee en GitHub sin cuenta: **el control cierra el sitio, no el
 contenido**, y no cambia nada de lo que puede salir. Nada en el árbol que identifique a nadie: ni URLs
 de instancias internas de Codabench, ni nombres de cola de ejecución de un cliente, ni correos con
 dominio real (`@ejemplo.com` y `@example.com` sí), ni IPs, ni credenciales o tokens. El hook lo
 comprueba al escribir y `scripts/check_docs.py` lo bloquea en CI, pero **los dos solo miran
 `docs/`**: fuera de ahí —`docs-meta/`, `scripts/`, `.claude/`— no hay validación automática y el
-cuidado es humano. Y un *Instant Rollback* a un despliegue anterior al middleware publica la guía
+cuidado es humano. Y un *Instant Rollback* a un despliegue anterior al 2026-10-28 publica la guía
 abierta.
 
 **`docs-meta/` no entra en el sitio, pero se lee en GitHub.** Está fuera de `docs/`, que es lo
@@ -83,6 +83,24 @@ pantalla— es de criterio y no se automatiza, y **`--fijar` nunca va antes de h
 convertiría una afirmación caducada en una falsa, que es peor, porque la caducada se detecta
 comparando versiones y la falsa solo la descubre un lector con la pantalla delante.
 
+## Acceso — estándar obligatorio de CAPTIA
+
+- **El control de acceso NO se modifica en este repositorio.** `middleware.js` (stub) y `acceso/`
+  (copia del módulo canónico) son idénticos en todas las documentaciones; `npm run verificar` lo
+  comprueba en CI. Lo único propio es `acceso.config.mjs` (tipo `GENERAL`).
+- **La norma** es `my-qa-captia-ai-app/docs-meta/13-estandar-acceso-documentaciones.md`, y el
+  procedimiento para sesiones de Claude Code, la skill
+  `my-qa-captia-ai-app/.claude/skills/documentacion-cliente/SKILL.md`. Si no se cargan solas (la
+  sesión no arrancó en ese repositorio), se leen a mano antes de tocar nada de acceso.
+- **Prohibido**: otro mecanismo de acceso, usuarios o contraseñas propios de la documentación,
+  bypass o credenciales de servicio, emuladores en Vercel y secretos compartidos con otros proyectos.
+- **Quién entra lo decide captia.ai**: cualquier persona con acceso legítimo a captia.ai. Dar o
+  quitar acceso se hace allí.
+- **El módulo es público aquí** (el repositorio lo es): sin secretos ni datos de clientes en él, y
+  nunca una credencial de GitHub en el CI para consultar el canónico ([06](docs-meta/06-control-de-acceso.md)).
+- **Actualizar el módulo**: `node acceso/sync.mjs actualizar --canonico <clon de my-qa-captia-ai-app>`,
+  nunca a mano.
+
 ## Comandos
 
 ```bash
@@ -94,11 +112,11 @@ python scripts/normalize_headings.py --apply  # un solo H1 por documento
 python scripts/check_fuentes.py       # las URL externas que cita la guía siguen vivas
 python scripts/check_codabench.py     # ¿sigue siendo v1.31.2 la versión contrastada?
 python scripts/check_codabench.py --fijar   # cierre del ciclo, DESPUÉS de revisar el contenido
-node --test scripts/acceso.test.mjs   # pruebas del control de acceso — también en CI
+npm run verificar                     # control de acceso: integridad del módulo y pruebas — también en CI
+npm run verificar:emulador            # la batería contra Firebase emulado (local)
 python scripts/test_puntuacion.py     # programa de puntuación genérico — también en CI
 node --test scripts/preparar.test.mjs scripts/zip.test.mjs   # la herramienta — también en CI
-python scripts/credencial_cliente.py <cliente>   # credencial nueva; luego DOCS_ACCESOS y redesplegar
-python scripts/check_dominio.py      # el sitio publicado, con DOCS_CREDENCIAL
+python scripts/check_dominio.py      # el sitio publicado, entrando con DOCS_CORREO (cuenta de captia.ai)
 npm start                             # previsualización local
 npm run build                         # build de producción, SIN --locale
 ```

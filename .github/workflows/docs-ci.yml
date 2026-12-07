@@ -20,11 +20,12 @@ name: Documentación · CI
 #    antes de publicarse.
 #  - Y, sobre todo, **Vercel puede no construir**. El `ignoreCommand` de `vercel.json` salta el
 #    despliegue cuando el último commit no toca `docs`, `src`, `static`, `docusaurus.config.js`,
-#    `sidebars.js`, `package.json`, `package-lock.json`, `vercel.json` ni `middleware.js`. Un
+#    `sidebars.js`, `package.json`, `package-lock.json`, `vercel.json`, `middleware.js` ni el
+#    control de acceso (`acceso`, `acceso.config.mjs`). Un
 #    cambio en `scripts/` —justo el que puede romper la validación de todas las páginas— no
 #    dispara ningún build de Vercel. Sin este workflow, ese cambio no lo verificaría nadie.
-#  - `middleware.js`, que pide la credencial, no lo ejecuta el build: solo Vercel al servir. Sus
-#    pruebas (`scripts/acceso.test.mjs`) son lo único que avisa de un cambio que abra la guía.
+#  - `middleware.js` y `acceso/`, el control de acceso estándar de CAPTIA, no los ejecuta el build:
+#    solo Vercel al servir. `npm run verificar` es lo único que avisa de un cambio que abra la guía.
 #  - El programa de puntuación genérico (`static/plantillas/puntuacion/`) tampoco lo ejecuta el
 #    build: se descarga y corre en Codabench. Sus pruebas son `scripts/test_puntuacion.py`.
 
@@ -111,11 +112,12 @@ jobs:
         run: npm ci
 
       - name: Control de acceso
-        # El build de Docusaurus no ejecuta `middleware.js`: sin estas pruebas, un cambio que
-        # dejase la guía abierta pasaría todo en verde. Ver docs-meta/06-control-de-acceso.md.
-        # El aviso que se silencia es el de un .js con `export` en un paquete sin "type": no se
-        # puede poner "type": "module" porque docusaurus.config.js usa `require`.
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/acceso.test.mjs
+        # El estándar obligatorio de CAPTIA (my-qa-captia-ai-app/docs-meta/13): integridad de
+        # `acceso/` frente a su ORIGEN.json y su CHANGELOG, `middleware.js` idéntico al stub,
+        # `acceso.config.mjs` válido, y las pruebas del módulo y la batería del sitio contra el
+        # `middleware.js` real. Sin credenciales de GitHub: no consulta el canónico, que es privado
+        # (docs-meta/06-control-de-acceso.md).
+        run: npm run verificar
 
       - name: Preparar los ficheros
         # La lógica de la herramienta (`src/components/PrepararFicheros/*.mjs`): el build la
