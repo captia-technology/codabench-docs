@@ -15,7 +15,8 @@ navegador ──► docs-codabench.captia.ai ──► middleware.js (stub) ─�
 |---|---|
 | 2026-10-28 | La guía pide credencial: una por cliente (`DOCS_ACCESOS`), con el middleware del manual copiado |
 | 2026-12-07 | Estándar de CAPTIA: cuenta de captia.ai, sitio `GENERAL`. Desarrollado y validado en local |
-| 2026-12-09 | **Publicado** (PR #9, merge `c326ab1`, módulo v1.0.3). Comprobado en `docs-codabench.captia.ai`: formulario nuevo, recursos 401, Firebase real. Registro completo en `my-qa-captia-ai-app/docs-meta/12`; P7 pendiente |
+| 2026-12-09 | **Publicado** (PR #9, merge `c326ab1`, módulo v1.0.3). Comprobado en `docs-codabench.captia.ai`: formulario nuevo, recursos 401, Firebase real. Registro completo en `my-qa-captia-ai-app/docs-meta/12` |
+| 2026-12-09 | P7 descartada por decisión expresa: `DOCS_ACCESOS` y `DOCS_SESION_SECRETO` se conservan indefinidamente en el proyecto de Vercel para un eventual rollback; el middleware nuevo no las usa |
 
 ## Lo primero: cierra el sitio, no el contenido
 
@@ -54,8 +55,10 @@ necesita leer la guía, necesita una cuenta en captia.ai.
   cuelga de `docs.captia.ai`): aquí la cookie de identidad es solo del sitio y se entra con el
   formulario aunque ya se haya entrado en el manual. Es lo esperado (estándar, sección 5).
 - **Variables del proyecto de Vercel**: las compartidas del equipo y `DOCS_AUTZ_SECRETO`, propio de
-  este proyecto y distinto en Production y Preview. Ya no hay `DOCS_ACCESOS` compartida con el
-  manual; se borra en el paso P7.
+  este proyecto y distinto en Production y Preview. El middleware ya no usa `DOCS_ACCESOS` ni
+  `DOCS_SESION_SECRETO`, pero **se conservan** en el proyecto, sin borrar ni modificar: el
+  despliegue anterior las necesita para que un *Instant Rollback* siga protegido (P7 descartada,
+  `my-qa-captia-ai-app/docs-meta/12`).
 
 ## Consecuencias en el resto del repositorio
 
