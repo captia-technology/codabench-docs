@@ -14,7 +14,8 @@ navegador ──► docs-codabench.captia.ai ──► middleware.js (stub) ─�
 | Fecha | Qué |
 |---|---|
 | 2026-10-28 | La guía pide credencial: una por cliente (`DOCS_ACCESOS`), con el middleware del manual copiado |
-| 2026-12-07 | Estándar de CAPTIA: cuenta de captia.ai, sitio `GENERAL`. Desarrollado y validado en local; pendiente de publicar (P1–P7 del manual) |
+| 2026-12-07 | Estándar de CAPTIA: cuenta de captia.ai, sitio `GENERAL`. Desarrollado y validado en local |
+| 2026-12-09 | **Publicado** (PR #9, merge `c326ab1`, módulo v1.0.3). Comprobado en `docs-codabench.captia.ai`: formulario nuevo, recursos 401, Firebase real. Registro completo en `my-qa-captia-ai-app/docs-meta/12`; P7 pendiente |
 
 ## Lo primero: cierra el sitio, no el contenido
 
