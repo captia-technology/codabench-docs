@@ -10,8 +10,8 @@
  * TRANSITORIO: no dice nada del usuario y el sitio se cierra por gracia, nunca se abre.
  */
 import { createSign } from 'node:crypto';
-import { ErrorTransitorio } from './errores.mjs';
-import { pedir, json } from './red.mjs';
+import { ErrorTransitorio } from './errores.js';
+import { pedir, json } from './red.js';
 
 const ALCANCE = 'https://www.googleapis.com/auth/cloud-platform';
 const MARGEN_S = 60;

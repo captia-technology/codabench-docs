@@ -82,6 +82,23 @@ export function leerVersiones(dirModulo) {
 
 const plantillaMiddleware = (dirModulo) => normalizar(readFileSync(join(dirModulo, 'middleware.plantilla.js')));
 
+/** Ficheros locales que carga `middleware.js` (imports relativos, recursivo) y que son `.mjs`. */
+export function importacionesMjs(raiz) {
+  const vistos = new Set();
+  const malos = [];
+  const pendientes = [join(raiz, 'middleware.js')];
+  while (pendientes.length) {
+    const f = pendientes.pop();
+    if (vistos.has(f) || !existsSync(f)) continue;
+    vistos.add(f);
+    if (f.endsWith('.mjs')) malos.push(relative(raiz, f).split(sep).join('/'));
+    for (const m of readFileSync(f, 'utf8').matchAll(/\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      pendientes.push(resolve(dirname(f), m[1]));
+    }
+  }
+  return malos;
+}
+
 /** Comprobaciones de `verificar`. Devuelve una lista de `{ ok, texto }`. */
 export async function verificar(raiz) {
   const dirModulo = join(raiz, 'acceso');
@@ -113,16 +130,24 @@ export async function verificar(raiz) {
   const stubOk = existsSync(stub) && normalizar(readFileSync(stub)) === plantillaMiddleware(dirModulo);
   anotar(stubOk, stubOk ? 'middleware.js es el stub estándar' : 'middleware.js no es idéntico a acceso/middleware.plantilla.js');
 
-  const config = join(raiz, 'acceso.config.mjs');
+  // Vercel transpila `middleware.js` a CommonJS (el paquete no es "type": "module") y deja los `.mjs`
+  // como ESM, que su runtime no deja cargar con require(): 500 MIDDLEWARE_INVOCATION_FAILED. Todo lo
+  // que carga el middleware, directa o indirectamente, tiene que ser `.js`.
+  const mjs = importacionesMjs(raiz);
+  anotar(mjs.length === 0, mjs.length === 0
+    ? 'el middleware no carga ningún .mjs'
+    : `el middleware carga .mjs, que Vercel no admite: ${mjs.join(', ')}`);
+
+  const config = join(raiz, 'acceso.config.js');
   if (!existsSync(config)) {
-    anotar(false, 'falta acceso.config.mjs');
+    anotar(false, 'falta acceso.config.js');
   } else {
     try {
-      const { validarSitio } = await import(pathToFileURL(join(dirModulo, 'sitio.mjs')).href);
+      const { validarSitio } = await import(pathToFileURL(join(dirModulo, 'sitio.js')).href);
       const sitio = validarSitio((await import(pathToFileURL(config).href)).default);
-      anotar(true, `acceso.config.mjs válido: ${sitio.sitio}, ${sitio.tipo}${sitio.tenant ? ` (${sitio.tenant})` : ''}`);
+      anotar(true, `acceso.config.js válido: ${sitio.sitio}, ${sitio.tipo}${sitio.tenant ? ` (${sitio.tenant})` : ''}`);
     } catch (e) {
-      anotar(false, `acceso.config.mjs no es válido: ${e.message}`);
+      anotar(false, `acceso.config.js no es válido: ${e.message}`);
     }
   }
   return resultado;

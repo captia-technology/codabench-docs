@@ -8,8 +8,8 @@
  * hacia la propia máquina y nunca dentro de Vercel.
  */
 import { createPrivateKey } from 'node:crypto';
-import { ErrorConfiguracion } from './errores.mjs';
-import { secretoValido, SECRETO_MINIMO } from './autorizacion.mjs';
+import { ErrorConfiguracion } from './errores.js';
+import { secretoValido, SECRETO_MINIMO } from './autorizacion.js';
 
 export const VARIABLES = [
   'DOCS_FIREBASE_PROYECTO',

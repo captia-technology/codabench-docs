@@ -1,6 +1,6 @@
 /**
  * Batería obligatoria del SITIO (docs-meta/13, sección 10): el `middleware.js` y el
- * `acceso.config.mjs` REALES de este repositorio, tal como los ejecuta Vercel, con Google sustituido
+ * `acceso.config.js` REALES de este repositorio, tal como los ejecuta Vercel, con Google sustituido
  * a nivel HTTP por el doble de `google-falso.mjs`.
  *
  * Es la misma en todas las documentaciones; lo que cambia es lo que se espera, según el tipo del
@@ -14,7 +14,7 @@ import { crearGoogleFalso, sembrarPersonas, ESPERADO } from './google-falso.mjs'
 import { cliente, entornoPruebas, pasa } from './apoyo.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.mjs')).href)).default;
+const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.js')).href)).default;
 const TENANT = config.tenant ?? 'tenant_pruebas';
 const HOST = config.tipo === 'GENERAL' ? 'https://docs.captia.ai' : `https://${config.sitio}.docs.captia.ai`;
 

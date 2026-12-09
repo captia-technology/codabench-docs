@@ -4,8 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearMiddleware, COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO, GRACIA_S, REINTENTO_S, REVALIDACION_S } from '../index.mjs';
-import { firmar, huella } from '../autorizacion.mjs';
+import { crearMiddleware, COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO, GRACIA_S, REINTENTO_S, REVALIDACION_S } from '../index.js';
+import { firmar, huella } from '../autorizacion.js';
 import { crearGoogleFalso, sembrarPersonas } from './google-falso.mjs';
 import { SECRETO, cliente, entornoPruebas, pasa, silencio } from './apoyo.mjs';
 

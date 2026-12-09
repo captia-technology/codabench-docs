@@ -239,7 +239,7 @@ cierra la sesión de la guía.
 |---|---|
 | `acceso/` | Copia del módulo canónico del estándar (`my-qa-captia-ai-app`). **No se edita aquí**: se actualiza con `node acceso/sync.mjs actualizar --canonico <clon de my-qa>` |
 | [`middleware.js`](middleware.js) | El stub estándar, idéntico en todas las documentaciones: no se edita |
-| [`acceso.config.mjs`](acceso.config.mjs) | Lo único propio: `GENERAL` y los textos de la pantalla de acceso |
+| [`acceso.config.js`](acceso.config.js) | Lo único propio: `GENERAL` y los textos de la pantalla de acceso |
 
 Las variables de Vercel están en la norma (`my-qa-captia-ai-app/docs-meta/13-estandar-acceso-documentaciones.md`,
 sección 7); la única propia de este proyecto es `DOCS_AUTZ_SECRETO`, distinta en Production y
@@ -262,7 +262,7 @@ o `.claude/`). Compara **únicamente el último commit contra su padre**:
 git rev-parse HEAD^ >/dev/null 2>&1 || exit 1
 git diff --quiet HEAD^ HEAD -- docs src static docusaurus.config.js sidebars.js \
                                package.json package-lock.json vercel.json middleware.js \
-                               acceso acceso.config.mjs acceso-marcas.mjs
+                               acceso acceso.config.js acceso-marcas.js
 ```
 
 Convenio de Vercel: código 0 = saltar el build, 1 = construir. La primera línea es la red de
@@ -276,7 +276,7 @@ Comprobarlo antes es una línea:
 
 ```bash
 git diff --quiet HEAD^ HEAD -- docs src static docusaurus.config.js sidebars.js \
-  package.json package-lock.json vercel.json middleware.js acceso acceso.config.mjs acceso-marcas.mjs \
+  package.json package-lock.json vercel.json middleware.js acceso acceso.config.js acceso-marcas.js \
   && echo "SALTA" || echo "CONSTRUYE"
 ```
 

@@ -9,11 +9,11 @@
  *
  * Errores: `ErrorExplicito` cuando se sabe que la respuesta es «no»; `ErrorTransitorio` cuando no se
  * ha podido averiguar. El emulador firma sus cookies con `alg: none`; solo se aceptan en modo
- * emulador, que `entorno.mjs` limita a proyectos `demo-*` en local.
+ * emulador, que `entorno.js` limita a proyectos `demo-*` en local.
  */
 import { createPublicKey, verify } from 'node:crypto';
-import { ErrorExplicito, ErrorTransitorio } from './errores.mjs';
-import { pedir, json } from './red.mjs';
+import { ErrorExplicito, ErrorTransitorio } from './errores.js';
+import { pedir, json } from './red.js';
 
 export const DURACION_SESION_S = 7 * 24 * 60 * 60;
 const HOLGURA_RELOJ_S = 60;

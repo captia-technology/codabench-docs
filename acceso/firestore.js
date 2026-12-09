@@ -9,11 +9,11 @@
  *   tenants (lista de IDs)        solo en sitios generales, si la ficha no es ADMIN_GLOBAL
  *
  * Devuelve `{ ficha: { existe, rol }, membresias: [{ tenant, estado }], tenants: { <t>: { existe,
- * estado } } }`, que es lo que espera `politica.mjs`. La decisión NO se toma aquí.
+ * estado } } }`, que es lo que espera `politica.js`. La decisión NO se toma aquí.
  */
-import { ErrorExplicito, ErrorTransitorio } from './errores.mjs';
-import { pedir, json } from './red.mjs';
-import { GENERAL } from './politica.mjs';
+import { ErrorExplicito, ErrorTransitorio } from './errores.js';
+import { pedir, json } from './red.js';
+import { GENERAL } from './politica.js';
 
 const LOTE = 100;
 const PAGINA_TENANTS = 300;

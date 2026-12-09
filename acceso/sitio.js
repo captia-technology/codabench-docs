@@ -1,5 +1,5 @@
 /**
- * Validación de la configuración declarativa de un sitio (`acceso.config.mjs`, docs-meta/13 §3).
+ * Validación de la configuración declarativa de un sitio (`acceso.config.js`, docs-meta/13 §3).
  *
  *   export default {
  *     sitio: 'zimvie',               // identificador estable: minúsculas, cifras y guiones
@@ -14,8 +14,8 @@
  *
  * Una configuración inválida es un fallo de configuración: el sitio queda cerrado.
  */
-import { ErrorConfiguracion } from './errores.mjs';
-import { GENERAL, TENANT_PRIVATE, TIPOS } from './politica.mjs';
+import { ErrorConfiguracion } from './errores.js';
+import { GENERAL, TENANT_PRIVATE, TIPOS } from './politica.js';
 
 const RE_SITIO = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const RE_TENANT = /^[A-Za-z0-9_-]{1,128}$/;
@@ -42,7 +42,7 @@ export function validarSitio(config) {
   }
   const conocidas = new Set(['sitio', 'tipo', 'tenant', 'marca']);
   for (const clave of Object.keys(c)) if (!conocidas.has(clave)) motivos.push(`${clave}: clave desconocida`);
-  if (motivos.length) throw new ErrorConfiguracion(motivos.map((x) => `acceso.config.mjs ${x}`));
+  if (motivos.length) throw new ErrorConfiguracion(motivos.map((x) => `acceso.config.js ${x}`));
   return Object.freeze({
     sitio: c.sitio,
     tipo: c.tipo,

@@ -3,7 +3,7 @@
  *
  * NO SE EDITA FUERA DE `my-qa-captia-ai-app`. La norma es `docs-meta/13-estandar-acceso-documentaciones.md`
  * de ese repositorio; este módulo es su implementación de referencia. Cada documentación lo copia
- * tal cual (`acceso/sync.mjs`) y solo aporta `acceso.config.mjs`.
+ * tal cual (`acceso/sync.mjs`) y solo aporta `acceso.config.js`.
  *
  * Vercel ejecuta `middleware.js` —que solo llama a `crearMiddleware`— antes de servir CUALQUIER
  * fichero del despliegue, en producción y en las previews. Sin `matcher`, a propósito: los chunks de
@@ -20,7 +20,7 @@
  *      no reintenta antes de 60 s. Sin ella, 503. Un error explícito deniega siempre.
  */
 import { next } from '@vercel/functions/middleware';
-import { firmar, huella, leer as leerAutz } from './autorizacion.mjs';
+import { firmar, huella, leer as leerAutz } from './autorizacion.js';
 import {
   COOKIE_AUTZ,
   COOKIE_ID,
@@ -29,19 +29,19 @@ import {
   cookieAutorizacion,
   cookieIdentidad,
   leerCookies,
-} from './cookies.mjs';
-import { claveEntorno, leerEntorno } from './entorno.mjs';
-import { ErrorConfiguracion, ErrorExplicito, ErrorTransitorio } from './errores.mjs';
-import { crearProveedorFirebase } from './firebase.mjs';
-import { crearRepositorioFirestore } from './firestore.mjs';
-import { crearCredencial } from './google.mjs';
-import { RUTA_ACCESO, RUTA_SALIR, SIN_CACHE, paginaAcceso, paginaDenegado, paginaNoDisponible } from './pagina.mjs';
-import { decidir } from './politica.mjs';
-import { validarSitio } from './sitio.mjs';
+} from './cookies.js';
+import { claveEntorno, leerEntorno } from './entorno.js';
+import { ErrorConfiguracion, ErrorExplicito, ErrorTransitorio } from './errores.js';
+import { crearProveedorFirebase } from './firebase.js';
+import { crearRepositorioFirestore } from './firestore.js';
+import { crearCredencial } from './google.js';
+import { RUTA_ACCESO, RUTA_SALIR, SIN_CACHE, paginaAcceso, paginaDenegado, paginaNoDisponible } from './pagina.js';
+import { decidir } from './politica.js';
+import { validarSitio } from './sitio.js';
 
-export { RUTA_ACCESO, RUTA_SALIR } from './pagina.mjs';
-export { COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO } from './cookies.mjs';
-export { GENERAL, TENANT_PRIVATE, decidir } from './politica.mjs';
+export { RUTA_ACCESO, RUTA_SALIR } from './pagina.js';
+export { COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO } from './cookies.js';
+export { GENERAL, TENANT_PRIVATE, decidir } from './politica.js';
 
 export const REVALIDACION_S = 5 * 60;
 export const GRACIA_S = 30 * 60;

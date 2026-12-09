@@ -8,7 +8,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, ex
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { comparar, copiarModulo, huellaModulo, leerOrigen, listar as listarTodo, sellar, verificar } from '../sync.mjs';
+import { comparar, copiarModulo, huellaModulo, importacionesMjs, leerOrigen, listar as listarTodo, sellar, verificar } from '../sync.mjs';
 
 const MODULO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const temporal = mkdtempSync(join(tmpdir(), 'acceso-sync-'));
@@ -22,7 +22,7 @@ function repo({ canonico = false, version = '9.9.9' } = {}) {
   const raiz = join(temporal, `repo-${n++}`);
   cpSync(MODULO, join(raiz, 'acceso'), { recursive: true, filter: (o) => !o.includes('node_modules') });
   writeFileSync(join(raiz, 'middleware.js'), readFileSync(join(MODULO, 'middleware.plantilla.js')));
-  writeFileSync(join(raiz, 'acceso.config.mjs'), CONFIG);
+  writeFileSync(join(raiz, 'acceso.config.js'), CONFIG);
   mkdirSync(join(raiz, 'docs-meta'), { recursive: true });
   if (canonico) writeFileSync(join(raiz, 'docs-meta', '13-estandar-acceso-documentaciones.md'), '');
   // Una entrada propia y sellada, para no depender del estado del CHANGELOG real.
@@ -37,7 +37,7 @@ const fallos = async (raiz) => (await verificar(raiz)).filter((r) => !r.ok).map(
 test('huella: no cambia con los finales de línea y sí con el contenido', () => {
   const raiz = repo();
   const antes = huellaModulo(join(raiz, 'acceso'));
-  const f = join(raiz, 'acceso', 'politica.mjs');
+  const f = join(raiz, 'acceso', 'politica.js');
   writeFileSync(f, readFileSync(f, 'utf8').replace(/\n/g, '\r\n'));
   assert.equal(huellaModulo(join(raiz, 'acceso')), antes, 'CRLF no cuenta');
   writeFileSync(f, `${readFileSync(f, 'utf8')}// cambio\n`);
@@ -47,7 +47,7 @@ test('huella: no cambia con los finales de línea y sí con el contenido', () =>
 test('verificar: una copia sellada pasa; editada, sin stub o con mala configuración, no', async () => {
   const canonico = repo({ canonico: true });
   assert.deepEqual(await fallos(canonico), []);
-  const f = join(canonico, 'acceso', 'politica.mjs');
+  const f = join(canonico, 'acceso', 'politica.js');
   writeFileSync(f, readFileSync(f, 'utf8').replace("'ADMIN_GLOBAL'", "'OTRO'"));
   assert.ok((await fallos(canonico)).some((t) => t.includes('NO coincide')));
 
@@ -56,13 +56,13 @@ test('verificar: una copia sellada pasa; editada, sin stub o con mala configurac
   assert.ok((await fallos(sinStub)).some((t) => t.includes('middleware.js')));
 
   const malaConfig = repo({ canonico: true });
-  writeFileSync(join(malaConfig, 'acceso.config.mjs'), "export default { sitio: 'demo', tipo: 'GENERAL', tenant: 'x', marca: {} };\n");
-  assert.ok((await fallos(malaConfig)).some((t) => t.includes('acceso.config.mjs')));
+  writeFileSync(join(malaConfig, 'acceso.config.js'), "export default { sitio: 'demo', tipo: 'GENERAL', tenant: 'x', marca: {} };\n");
+  assert.ok((await fallos(malaConfig)).some((t) => t.includes('acceso.config.js')));
 });
 
 test('verificar: reescribir ORIGEN.json sin sellar la versión en CHANGELOG no basta', async () => {
   const raiz = repo({ canonico: true });
-  const f = join(raiz, 'acceso', 'politica.mjs');
+  const f = join(raiz, 'acceso', 'politica.js');
   writeFileSync(f, `${readFileSync(f, 'utf8')}// cambio\n`);
   const origen = leerOrigen(join(raiz, 'acceso'));
   writeFileSync(join(raiz, 'acceso', 'ORIGEN.json'), JSON.stringify({ ...origen, sha256: huellaModulo(join(raiz, 'acceso')) }));
@@ -73,7 +73,7 @@ test('sellar: solo en el canónico, y una versión sellada no cambia de huella',
   assert.throws(() => sellar(repo(), '9.9.9'), /canónico/);
   const raiz = repo({ canonico: true });
   assert.doesNotThrow(() => sellar(raiz, '9.9.9'), 'resellar con la misma huella es idempotente');
-  const f = join(raiz, 'acceso', 'politica.mjs');
+  const f = join(raiz, 'acceso', 'politica.js');
   writeFileSync(f, `${readFileSync(f, 'utf8')}// cambio\n`);
   assert.throws(() => sellar(raiz, '9.9.9'), /ya está sellada/);
   assert.throws(() => sellar(raiz, '1.2'), /uso/);
@@ -87,7 +87,7 @@ test('comparar: al día, desactualizada, divergente y canónico sin sellar', () 
   assert.equal(comparar(copia, v1).estado, 'al-dia');
 
   // El canónico publica 9.9.9 con un cambio: la copia queda desactualizada.
-  const f = join(v1, 'acceso', 'politica.mjs');
+  const f = join(v1, 'acceso', 'politica.js');
   writeFileSync(f, `${readFileSync(f, 'utf8')}// 9.9.9\n`);
   assert.equal(comparar(copia, v1).estado, 'canonico-sin-sellar');
   const changelog = join(v1, 'acceso', 'CHANGELOG.md');
@@ -97,7 +97,7 @@ test('comparar: al día, desactualizada, divergente y canónico sin sellar', () 
   assert.equal(r.estado, 'desactualizada');
   assert.equal(r.versionLocal, '9.9.8');
 
-  const g = join(copia, 'acceso', 'firestore.mjs');
+  const g = join(copia, 'acceso', 'firestore.js');
   writeFileSync(g, `${readFileSync(g, 'utf8')}// local\n`);
   assert.equal(comparar(copia, v1).estado, 'divergente');
 });
@@ -110,7 +110,7 @@ test('actualizar (copiarModulo): sustituye acceso/ y el stub, borra lo sobrante 
   writeFileSync(join(destino, 'acceso', 'sobrante.mjs'), '');
   writeFileSync(join(destino, 'middleware.js'), 'viejo');
   writeFileSync(join(destino, 'docs', 'pagina.md'), '# contenido');
-  writeFileSync(join(destino, 'acceso.config.mjs'), CONFIG);
+  writeFileSync(join(destino, 'acceso.config.js'), CONFIG);
   copiarModulo(canonico, destino);
   assert.equal(existsSync(join(destino, 'acceso', 'sobrante.mjs')), false);
   assert.equal(readFileSync(join(destino, 'docs', 'pagina.md'), 'utf8'), '# contenido');
@@ -134,4 +134,14 @@ test('el módulo no contiene nada con forma de credencial (lo copian repos con d
     });
   }
   assert.deepEqual(hallazgos, []);
+});
+
+test('verificar: el middleware no puede cargar .mjs (Vercel lo transpila a CommonJS y falla)', async () => {
+  const raiz = repo({ canonico: true });
+  assert.deepEqual(importacionesMjs(raiz), [], 'el módulo canónico solo carga .js');
+  writeFileSync(join(raiz, 'acceso', 'extra.mjs'), 'export const x = 1;\n');
+  const indice = join(raiz, 'acceso', 'index.js');
+  writeFileSync(indice, `import { x } from './extra.mjs';\n${readFileSync(indice, 'utf8')}`);
+  assert.deepEqual(importacionesMjs(raiz), ['acceso/extra.mjs']);
+  assert.ok((await fallos(raiz)).some((t) => t.includes('carga .mjs')));
 });

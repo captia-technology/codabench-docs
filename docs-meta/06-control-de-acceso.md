@@ -27,7 +27,7 @@ hacer privado el repositorio.
 
 ## Quién entra
 
-La guía es `GENERAL` (`acceso.config.mjs`): entra **cualquier persona con acceso legítimo a
+La guía es `GENERAL` (`acceso.config.js`): entra **cualquier persona con acceso legítimo a
 captia.ai** —ficha en captia.ai y, o bien rol `ADMIN_GLOBAL`, o al menos una membresía no
 suspendida en algún tenant—. Se entra con el mismo correo y la misma contraseña que en captia.ai.
 Dar o quitar acceso se hace en captia.ai; la guía se entera en 5 minutos como máximo.
@@ -58,8 +58,8 @@ necesita leer la guía, necesita una cuenta en captia.ai.
 
 ## Consecuencias en el resto del repositorio
 
-- **`vercel.json`**: el `ignoreCommand` vigila también `acceso`, `acceso.config.mjs` y
-  `acceso-marcas.mjs`.
+- **`vercel.json`**: el `ignoreCommand` vigila también `acceso`, `acceso.config.js` y
+  `acceso-marcas.js`.
 - **CI** corre `npm run verificar` en lugar de `scripts/acceso.test.mjs`, que se retira junto con
   `scripts/credencial_cliente.py`.
 - **`scripts/check_dominio.py`** entra por el formulario con una cuenta de captia.ai

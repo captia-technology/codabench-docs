@@ -7,14 +7,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
-import { decidir, esCuentaServicio, GENERAL, TENANT_PRIVATE } from '../politica.mjs';
-import { firmar, huella, leer } from '../autorizacion.mjs';
-import { leerEntorno } from '../entorno.mjs';
-import { ErrorConfiguracion, ErrorExplicito, ErrorTransitorio } from '../errores.mjs';
-import { crearProveedorFirebase } from '../firebase.mjs';
-import { crearCredencial } from '../google.mjs';
-import { crearRepositorioFirestore } from '../firestore.mjs';
-import { validarSitio } from '../sitio.mjs';
+import { decidir, esCuentaServicio, GENERAL, TENANT_PRIVATE } from '../politica.js';
+import { firmar, huella, leer } from '../autorizacion.js';
+import { leerEntorno } from '../entorno.js';
+import { ErrorConfiguracion, ErrorExplicito, ErrorTransitorio } from '../errores.js';
+import { crearProveedorFirebase } from '../firebase.js';
+import { crearCredencial } from '../google.js';
+import { crearRepositorioFirestore } from '../firestore.js';
+import { validarSitio } from '../sitio.js';
 import { crearGoogleFalso, CONTRASENA } from './google-falso.mjs';
 import { SECRETO, entornoPruebas } from './apoyo.mjs';
 

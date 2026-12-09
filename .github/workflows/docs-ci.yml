@@ -21,7 +21,7 @@ name: Documentación · CI
 #  - Y, sobre todo, **Vercel puede no construir**. El `ignoreCommand` de `vercel.json` salta el
 #    despliegue cuando el último commit no toca `docs`, `src`, `static`, `docusaurus.config.js`,
 #    `sidebars.js`, `package.json`, `package-lock.json`, `vercel.json`, `middleware.js` ni el
-#    control de acceso (`acceso`, `acceso.config.mjs`). Un
+#    control de acceso (`acceso`, `acceso.config.js`). Un
 #    cambio en `scripts/` —justo el que puede romper la validación de todas las páginas— no
 #    dispara ningún build de Vercel. Sin este workflow, ese cambio no lo verificaría nadie.
 #  - `middleware.js` y `acceso/`, el control de acceso estándar de CAPTIA, no los ejecuta el build:
@@ -114,7 +114,7 @@ jobs:
       - name: Control de acceso
         # El estándar obligatorio de CAPTIA (my-qa-captia-ai-app/docs-meta/13): integridad de
         # `acceso/` frente a su ORIGEN.json y su CHANGELOG, `middleware.js` idéntico al stub,
-        # `acceso.config.mjs` válido, y las pruebas del módulo y la batería del sitio contra el
+        # `acceso.config.js` válido, y las pruebas del módulo y la batería del sitio contra el
         # `middleware.js` real. Sin credenciales de GitHub: no consulta el canónico, que es privado
         # (docs-meta/06-control-de-acceso.md).
         run: npm run verificar

@@ -87,7 +87,7 @@ comparando versiones y la falsa solo la descubre un lector con la pantalla delan
 
 - **El control de acceso NO se modifica en este repositorio.** `middleware.js` (stub) y `acceso/`
   (copia del módulo canónico) son idénticos en todas las documentaciones; `npm run verificar` lo
-  comprueba en CI. Lo único propio es `acceso.config.mjs` (tipo `GENERAL`).
+  comprueba en CI. Lo único propio es `acceso.config.js` (tipo `GENERAL`).
 - **La norma** es `my-qa-captia-ai-app/docs-meta/13-estandar-acceso-documentaciones.md`, y el
   procedimiento para sesiones de Claude Code, la skill
   `my-qa-captia-ai-app/.claude/skills/documentacion-cliente/SKILL.md`. Si no se cargan solas (la

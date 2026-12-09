@@ -1,7 +1,7 @@
 /**
  * Doble de los servicios de Google que usa el módulo, a nivel HTTP: sustituye a `fetch`.
  *
- * Así las pruebas recorren el código real de `firebase.mjs`, `firestore.mjs` y `google.mjs` —URLs,
+ * Así las pruebas recorren el código real de `firebase.js`, `firestore.js` y `google.js` —URLs,
  * cuerpos, firmas RS256, clasificación de errores— sin red y sin credenciales. Las session cookies
  * se firman con una clave RSA generada en cada ejecución y se publican como si fueran las de Google.
  *

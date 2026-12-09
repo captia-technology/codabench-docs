@@ -1,5 +1,5 @@
 /**
- * Batería con emuladores (docs-meta/13, sección 10): el `middleware.js` y el `acceso.config.mjs`
+ * Batería con emuladores (docs-meta/13, sección 10): el `middleware.js` y el `acceso.config.js`
  * REALES del repo contra Firebase Authentication y Firestore EMULADOS, sin dobles.
  *
  *     npm run verificar:emulador
@@ -17,8 +17,8 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { firmar, huella } from '../autorizacion.mjs';
-import { COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO } from '../cookies.mjs';
+import { firmar, huella } from '../autorizacion.js';
+import { COOKIE_AUTZ, COOKIE_ID, DOMINIO_COMPARTIDO } from '../cookies.js';
 import { ESPERADO, CONTRASENA } from './google-falso.mjs';
 import { SECRETO, cliente, pasa } from './apoyo.mjs';
 
@@ -28,7 +28,7 @@ const PROYECTO = 'demo-captia-docs';
 const SIN = !AUTH || !FS ? 'sin emuladores: ejecútalo con «npm run verificar:emulador»' : false;
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.mjs')).href)).default;
+const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.js')).href)).default;
 const TENANT = config.tenant ?? 'tenant_demo_emulador';
 const OTRO = `${TENANT}_otro`;
 const HOST = config.tipo === 'GENERAL' ? 'https://docs.captia.ai' : `https://${config.sitio}.docs.captia.ai`;

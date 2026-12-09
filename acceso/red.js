@@ -1,7 +1,7 @@
 /**
  * Llamadas HTTP del módulo: con tiempo máximo y con la clasificación de errores en un solo sitio.
  */
-import { ErrorTransitorio } from './errores.mjs';
+import { ErrorTransitorio } from './errores.js';
 
 export const TIEMPO_MAXIMO_MS = 4000;
 

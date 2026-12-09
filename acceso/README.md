@@ -15,23 +15,23 @@ Solo tres ficheros en su raíz:
 | Fichero | Qué es |
 |---|---|
 | `middleware.js` | El stub de `middleware.plantilla.js`, idéntico en todos. Lo comprueba `verificar` |
-| `acceso.config.mjs` | Sitio, tipo (`GENERAL` / `TENANT_PRIVATE`), tenant y textos de la pantalla de acceso |
-| `acceso-marcas.mjs` | (Opcional) el logo del cliente para la pantalla de acceso, en base64 |
+| `acceso.config.js` | Sitio, tipo (`GENERAL` / `TENANT_PRIVATE`), tenant y textos de la pantalla de acceso |
+| `acceso-marcas.js` | (Opcional) el logo del cliente para la pantalla de acceso, en base64 |
 
 ## Piezas
 
 | Fichero | Papel |
 |---|---|
-| `index.mjs` | `crearMiddleware(config)`: el flujo de cada petición, el formulario y `/salir` |
-| `firebase.mjs` | AuthProvider: login, session cookie, verificación y revocación |
-| `firestore.mjs` | IdentityAccessRepository: ficha, membresías y tenant, solo lectura |
-| `politica.mjs` | `decidir()`: la regla de acceso, pura |
-| `autorizacion.mjs` | Cookie de autorización firmada (HMAC) |
-| `cookies.mjs` | Nombres, perímetro `docs.captia.ai` y atributos de las cookies |
-| `google.mjs` | Token de Google: WIF de Vercel, clave transitoria o emulador |
-| `entorno.mjs` | Variables de entorno y guardas (fallo = sitio cerrado) |
-| `sitio.mjs` | Validación de `acceso.config.mjs` |
-| `pagina.mjs`, `marca-captia.mjs` | Pantallas autocontenidas: acceso, sin acceso, no disponible |
+| `index.js` | `crearMiddleware(config)`: el flujo de cada petición, el formulario y `/salir` |
+| `firebase.js` | AuthProvider: login, session cookie, verificación y revocación |
+| `firestore.js` | IdentityAccessRepository: ficha, membresías y tenant, solo lectura |
+| `politica.js` | `decidir()`: la regla de acceso, pura |
+| `autorizacion.js` | Cookie de autorización firmada (HMAC) |
+| `cookies.js` | Nombres, perímetro `docs.captia.ai` y atributos de las cookies |
+| `google.js` | Token de Google: WIF de Vercel, clave transitoria o emulador |
+| `entorno.js` | Variables de entorno y guardas (fallo = sitio cerrado) |
+| `sitio.js` | Validación de `acceso.config.js` |
+| `pagina.js`, `marca-captia.js` | Pantallas autocontenidas: acceso, sin acceso, no disponible |
 | `sync.mjs` | Integridad (`verificar`), `comparar`, `actualizar`, `sellar`, `secreto` |
 | `pruebas/` | Unitarias, de flujo, batería del sitio y batería con emuladores |
 

@@ -4,6 +4,24 @@ Cada versión publicada lleva la huella SHA-256 de su contenido (`node acceso/sy
 Una versión sellada **no cambia**: `sync.mjs sellar` se niega. Un cambio, por pequeño que sea, es
 una versión nueva. Procedimiento: `docs-meta/13-estandar-acceso-documentaciones.md`, sección 8.
 
+## 1.0.3 — 2026-12-09
+
+sha256: `eb7048d587148a30299738be1efb94766ff97fa5ef0f917e9257f7d4d43778c1`
+
+**Corrige un fallo que solo se ve en Vercel.** Obliga a renombrar en cada repo `acceso.config.mjs` →
+`acceso.config.js` y `acceso-marcas.mjs` → `acceso-marcas.js`, y a redesplegar.
+
+- Vercel transpila `middleware.js` a CommonJS (los repos no son `"type": "module"`, porque
+  `docusaurus.config.js` usa `require`) y deja los `.mjs` como ESM, que su runtime no deja cargar con
+  `require()`: cada petición daba `500 MIDDLEWARE_INVOCATION_FAILED` (`ERR_REQUIRE_ESM`). Cerrado, nunca
+  abierto, pero inservible. En local no se ve: Node sí carga ESM desde CommonJS. Visto en las previews
+  de P4.
+- Todo lo que carga el middleware pasa a `.js`: los módulos del runtime, `acceso.config.js` y
+  `acceso-marcas.js` (lo que ya funcionaba en producción con el sistema anterior). Las herramientas y
+  las pruebas (`sync.mjs`, `pruebas/`) no se despliegan y siguen en `.mjs`.
+- `sync.mjs verificar` comprueba ahora que el middleware no carga ningún `.mjs`, en el CI de todos
+  los repos.
+
 ## 1.0.2 — 2026-12-09
 
 sha256: `5eb2cbcc4139f775dd868e84da80b99eaac0647b94446580adf19a3b5876f106`

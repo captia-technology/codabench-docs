@@ -8,7 +8,7 @@
  * sobre #2a1215 12.14).
  */
 import { createHash } from 'node:crypto';
-import { CAPTIA, CAPTIA_OSCURO, MARCA } from './marca-captia.mjs';
+import { CAPTIA, CAPTIA_OSCURO, MARCA } from './marca-captia.js';
 
 export const RUTA_ACCESO = '/acceso';
 export const RUTA_SALIR = '/salir';

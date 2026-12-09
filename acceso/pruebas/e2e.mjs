@@ -31,7 +31,7 @@ if (!existsSync(join(RAIZ, 'build', 'index.html'))) {
   process.exit(2);
 }
 
-const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.mjs')).href)).default;
+const config = (await import(pathToFileURL(join(RAIZ, 'acceso.config.js')).href)).default;
 const tenant = config.tenant ?? 'tenant_e2e';
 const OWNER = { authorization: 'Bearer owner', 'content-type': 'application/json' };
 const pedir = async (url, init) => {
