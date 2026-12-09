@@ -36,3 +36,8 @@ Thumbs.db
 desktop.ini
 
 .vercel
+
+# Emuladores de Firebase (npm run verificar:emulador): sus logs caen en la raiz
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

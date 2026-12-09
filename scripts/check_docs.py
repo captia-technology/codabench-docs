@@ -113,8 +113,8 @@ EXT_IMAGEN = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif")
 def privados() -> list[str]:
     """Identificadores que no deben publicarse, si el equipo mantiene la lista.
 
-    `scripts/privados.txt` no se versiona (ver `.gitignore`): el repositorio es privado pero el
-    sitio no, y una lista de nombres de cliente dentro del repo sería justo el dato que se
+    `scripts/privados.txt` no se versiona (ver `.gitignore`): el repositorio es publico en GitHub,
+    y una lista de nombres de cliente dentro del repo sería justo el dato que se
     quiere proteger. Una línea por identificador; `#` comenta.
 
     Sin el fichero la comprobación no se salta: simplemente no hay nada que buscar, y el resto

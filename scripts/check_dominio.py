@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Comprueba que la guia se sirve correctamente en su dominio.
 
-    python scripts/check_dominio.py                      # contra el dominio de produccion
+    python scripts/check_dominio.py                      # contra docs-codabench.captia.ai
     python scripts/check_dominio.py --url https://otro   # contra cualquier otro destino
 
 Sale con codigo 1 si algo falla. Pensado para pasarlo DESPUES de asignar el dominio en Vercel,
@@ -28,31 +28,36 @@ URL visible dejaria de ser la del dominio propio.
 
 El sitio pide credencial
 ------------------------
-Lo primero que se comprueba es lo contrario de todo lo anterior: que SIN credencial una pagina
+Lo primero que se comprueba es lo contrario de todo lo anterior: que SIN sesion una pagina
 lleva al formulario de `/acceso`, que el formulario se sirve, y que los assets devuelven 401
-(`middleware.js`, ver `docs-meta/06-control-de-acceso.md`). Un 200 en una pagina es el fallo mas
-grave que puede tener el sitio, y ningun otro control lo detecta.
+(`middleware.js`, estandar en `my-qa-captia-ai-app/docs-meta/13-estandar-acceso-documentaciones.md`). Un 200 en una
+pagina es el fallo mas grave que puede tener el sitio, y ningun otro control lo detecta.
 
-Para el resto la comprobacion entra como un cliente mas, con dos variables de entorno:
+Para el resto la comprobacion entra como una persona: con una cuenta REAL de captia.ai que tenga
+acceso a este sitio, por el formulario. No hay usuario de servicio ni bypass (estandar, seccion 1).
 
-    DOCS_CREDENCIAL                    usuario:contraseña de la entrada reservada al equipo
+    DOCS_CORREO                        correo de la cuenta de captia.ai con acceso
+    DOCS_CONTRASENA                    su contrasena; si falta, se pide por teclado sin eco
+    DOCS_CORREO_SIN_ACCESO             (opcional) una cuenta SIN acceso: se comprueba que recibe 403
+    DOCS_CONTRASENA_SIN_ACCESO         su contrasena; si falta, se pide por teclado
     VERCEL_AUTOMATION_BYPASS_SECRET    solo contra una preview, que ademas tiene Vercel
-                                       Authentication delante
+                                       Authentication delante (no salta este control)
 
-Nunca como argumentos: acabarian en el historial de la shell. Sin `DOCS_CREDENCIAL` solo se
+Nunca como argumentos: acabarian en el historial de la shell. Sin `DOCS_CORREO` solo se
 comprueba que el sitio esta cerrado, y el resultado es FALLO porque el resto no se ha mirado.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
+import getpass
+import http.cookiejar
 import os
 import re
 import sys
 import urllib.error
 import urllib.request
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 
 # Dominio de produccion del proyecto de Vercel desde el 2026-11-02. El canonical y el sitemap lo
 # declaran porque salen de `VERCEL_PROJECT_PRODUCTION_URL`.
@@ -74,27 +79,53 @@ RE_ASSET = re.compile(r'(?:href|src)="(/[^"]+\.(?:css|js|png|svg|woff2?))"')
 RE_CANONICAL = re.compile(r'<link[^>]*rel="canonical"[^>]*href="([^"]+)"')
 
 
-CREDENCIAL = os.environ.get("DOCS_CREDENCIAL", "")
+CORREO = os.environ.get("DOCS_CORREO", "")
+CORREO_SIN_ACCESO = os.environ.get("DOCS_CORREO_SIN_ACCESO", "")
 BYPASS = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET", "")
 
 
-def cabeceras(con_credencial: bool) -> dict[str, str]:
-    h = {"User-Agent": "check_dominio/1.0"}
+def cabeceras(con_credencial: bool = False) -> dict[str, str]:
+    h = {"User-Agent": "check_dominio/2.0"}
     if BYPASS:
         h["x-vercel-protection-bypass"] = BYPASS
-    if con_credencial and CREDENCIAL:
-        h["Authorization"] = "Basic " + base64.b64encode(CREDENCIAL.encode("utf-8")).decode("ascii")
     return h
 
 
 class _SinRedirecciones(urllib.request.HTTPRedirectHandler):
-    """Sin credencial, la redireccion a /acceso ES la respuesta que se quiere ver."""
+    """Sin sesion, la redireccion a /acceso ES la respuesta que se quiere ver."""
 
     def redirect_request(self, *args, **kwargs):
         return None
 
 
 _abrir_sin_redirecciones = urllib.request.build_opener(_SinRedirecciones()).open
+
+# Las cookies de la sesion: las pone el formulario y las usan todas las peticiones de `pedir`.
+_tarro = http.cookiejar.CookieJar()
+_abrir_con_sesion = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_tarro)).open
+
+
+def contrasena(variable: str, correo: str) -> str:
+    valor = os.environ.get(variable, "")
+    if valor:
+        return valor
+    if not sys.stdin.isatty():
+        return ""
+    return getpass.getpass(f"contrasena de {correo} (no se muestra): ")
+
+
+def entrar(base: str, correo: str, clave: str, tarro: http.cookiejar.CookieJar) -> tuple[int, str]:
+    """Inicia sesion por el formulario, como una persona. Devuelve (codigo, Location)."""
+    abrir = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(tarro), _SinRedirecciones()).open
+    datos = urlencode({"correo": correo, "contrasena": clave, "destino": "/"}).encode("utf-8")
+    h = {**cabeceras(), "Origin": base, "Content-Type": "application/x-www-form-urlencoded", "Accept": "text/html"}
+    try:
+        with abrir(urllib.request.Request(base + "/acceso", data=datos, headers=h), timeout=20) as r:
+            return r.status, ""
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location", "")
+    except Exception as e:  # DNS sin resolver, certificado, timeout
+        return 0, f"{type(e).__name__}: {e}"
 
 
 def sin_credencial(url: str, navegador: bool = False, timeout: int = 20) -> tuple[int, str, str]:
@@ -117,9 +148,9 @@ def sin_credencial(url: str, navegador: bool = False, timeout: int = 20) -> tupl
 
 def pedir(url: str, timeout: int = 20) -> tuple[int, str, str]:
     """Devuelve (codigo, url_final, cuerpo). No sigue redirecciones en silencio."""
-    peticion = urllib.request.Request(url, headers=cabeceras(con_credencial=True))
+    peticion = urllib.request.Request(url, headers=cabeceras())
     try:
-        with urllib.request.urlopen(peticion, timeout=timeout) as r:
+        with _abrir_con_sesion(peticion, timeout=timeout) as r:
             return r.status, r.geturl(), r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, url, ""
@@ -130,6 +161,8 @@ def pedir(url: str, timeout: int = 20) -> tuple[int, str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default=DOMINIO_POR_DEFECTO, help="base del sitio a comprobar")
+    ap.add_argument("--local", action="store_true",
+                    help="contra acceso/pruebas/servidor-local.mjs: sin canonical ni sitemap, que llevan el dominio real")
     args = ap.parse_args()
     base = args.url.rstrip("/")
     host_esperado = urlparse(base).netloc
@@ -154,9 +187,27 @@ def main() -> int:
     if codigo and not formulario:
         fallos.append(f"/acceso devuelve {codigo} sin formulario: nadie podria entrar")
 
-    if not CREDENCIAL:
-        print("\nSin DOCS_CREDENCIAL solo se puede comprobar que el sitio esta cerrado.")
-        fallos.append("falta DOCS_CREDENCIAL: paginas, assets, canonical y sitemap sin comprobar")
+    if not CORREO:
+        print("\nSin DOCS_CORREO solo se puede comprobar que el sitio esta cerrado.")
+        fallos.append("falta DOCS_CORREO: paginas, assets, canonical y sitemap sin comprobar")
+        for f in fallos:
+            print(f"FALLO  {f}")
+        return 1
+
+    # --- 0b. Una cuenta SIN acceso recibe 403, no el sitio (opcional) ---
+    if CORREO_SIN_ACCESO:
+        codigo, _ = entrar(base, CORREO_SIN_ACCESO, contrasena("DOCS_CONTRASENA_SIN_ACCESO", CORREO_SIN_ACCESO),
+                           http.cookiejar.CookieJar())
+        print(f"  {'ok  ' if codigo == 403 else 'FALLO'} {codigo or '---'}  cuenta sin acceso (se espera 403)")
+        if codigo != 403:
+            fallos.append(f"una cuenta sin acceso recibe {codigo}, se esperaba 403")
+
+    # --- 0c. La cuenta con acceso entra por el formulario ---
+    codigo, destino = entrar(base, CORREO, contrasena("DOCS_CONTRASENA", CORREO), _tarro)
+    dentro = codigo == 303 and destino == "/"
+    print(f"  {'ok  ' if dentro else 'FALLO'} {codigo or '---'}  login con la cuenta con acceso (se espera 303 a /)")
+    if not dentro:
+        fallos.append(f"el login devuelve {codigo} -> {destino or 'sin Location'}: sin sesion no se puede comprobar el resto")
         for f in fallos:
             print(f"FALLO  {f}")
         return 1
@@ -208,7 +259,7 @@ def main() -> int:
         fallos.append("la portada no carga ningun script")
 
     # Y esos mismos assets, sin credencial, tampoco se sirven: los chunks de JS llevan el texto
-    # de las paginas, asi que un `matcher` que excluyera los estaticos abriria la guia entera.
+    # de las paginas, asi que un `matcher` que excluyera los estaticos abriria el manual entero.
     imagenes = [a for a in assets if a.endswith((".png", ".svg"))]
     muestra = js[:1] + imagenes[:1]
     cerrados = 0
@@ -220,6 +271,15 @@ def main() -> int:
             fallos.append(f"asset {a} sin credencial devuelve {codigo}, se esperaba 401")
             print(f"  FALLO {codigo}  {a} sin credencial")
     print(f"  sin credencial: {cerrados} de {len(muestra)} assets devuelven 401")
+
+    if args.local:
+        print("\n  --local: canonical y sitemap no se comprueban (declaran el dominio real, no 127.0.0.1)")
+        print()
+        for f in fallos:
+            print(f"FALLO  {f}")
+        if not fallos:
+            print(f"OK: el control de acceso y el sitio responden bien en {base}")
+        return 1 if fallos else 0
 
     # --- 3. El canonical declara el dominio esperado ---
     print()
