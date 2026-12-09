@@ -142,7 +142,13 @@ export function crearGoogleFalso({ proyecto = 'captia-pruebas', ahora = () => Da
           const p = ruta.split('/');
           if (p[0] === 'tenants') ids.add(p[1]);
         }
-        return respuesta(200, { documents: [...ids].sort().map((id) => ({ name: `${raiz}/tenants/${id}` })) });
+        // Paginado como el real: `pageSize` y un `pageToken` opaco (aquí, el desplazamiento).
+        const todos = [...ids].sort();
+        const tam = Number(url.searchParams.get('pageSize') ?? 300);
+        const desde = Number(url.searchParams.get('pageToken') || 0);
+        const pagina = todos.slice(desde, desde + tam).map((id) => ({ name: `${raiz}/tenants/${id}` }));
+        const siguiente = desde + tam < todos.length ? String(desde + tam) : undefined;
+        return respuesta(200, { documents: pagina, ...(siguiente ? { nextPageToken: siguiente } : {}) });
       }
       return respuesta(404, {});
     }

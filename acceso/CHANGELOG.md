@@ -4,6 +4,20 @@ Cada versión publicada lleva la huella SHA-256 de su contenido (`node acceso/sy
 Una versión sellada **no cambia**: `sync.mjs sellar` se niega. Un cambio, por pequeño que sea, es
 una versión nueva. Procedimiento: `docs-meta/13-estandar-acceso-documentaciones.md`, sección 8.
 
+## 1.0.2 — 2026-12-09
+
+sha256: `5eb2cbcc4139f775dd868e84da80b99eaac0647b94446580adf19a3b5876f106`
+
+Rendimiento de los sitios `GENERAL`; no cambia quién entra. Se aplica al redesplegar.
+
+- La lista de IDs de tenant se guarda 10 min por instancia. Antes cada revalidación la volvía a pedir
+  entera: con 500 tenants, una cuenta con ficha y sin membresía activa costaba ~1.000 lecturas cada
+  60 s mientras navegaba. Ahora, ~500 (solo las membresías) y 2 llamadas de lista cada 10 min por
+  instancia. Las membresías y su estado se siguen leyendo en el momento; un tenant creado hace menos
+  de 10 min aún no cuenta (se deniega de más, nunca se permite de más).
+- El doble de Firestore de las pruebas pagina como el real, y una prueba fija el coste con 200 y 500
+  tenants.
+
 ## 1.0.1 — 2026-12-07
 
 sha256: `c9009858648a29e7a52df463e813e0eb8dc05c613693bcd32590a0a3c7a6bcf7`

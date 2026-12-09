@@ -17,6 +17,11 @@ import { GENERAL } from './politica.mjs';
 
 const LOTE = 100;
 const PAGINA_TENANTS = 300;
+// La lista de IDs de tenant se guarda 10 min por instancia: con cientos de tenants es la mitad de las
+// lecturas de cada revalidación de un sitio GENERAL. Fallar por desfase es seguro: un tenant creado
+// hace menos de 10 min aún no cuenta (se deniega de más, nunca se permite de más), porque las
+// membresías y su estado se leen siempre en el momento.
+export const CACHE_TENANTS_S = 10 * 60;
 // Un ID de documento de Firestore no puede llevar «/» ni ser «.», «..» o empezar por «__».
 const idSeguro = (id) => typeof id === 'string' && id !== '' && id.length <= 1500 && !id.includes('/') && id !== '.' && id !== '..' && !id.startsWith('__');
 
@@ -25,7 +30,8 @@ const texto = (campos, nombre) => {
   return v && typeof v.stringValue === 'string' ? v.stringValue : undefined;
 };
 
-export function crearRepositorioFirestore(cfg, credencial, { fetch: f = globalThis.fetch } = {}) {
+export function crearRepositorioFirestore(cfg, credencial, { fetch: f = globalThis.fetch, ahora = Date.now } = {}) {
+  let cacheTenants = { ids: null, caducaS: 0 };
   const raiz = `projects/${cfg.proyecto}/databases/(default)/documents`;
   const base = `${cfg.urls.firestore}/v1/${raiz}`;
 
@@ -101,7 +107,11 @@ export function crearRepositorioFirestore(cfg, credencial, { fetch: f = globalTh
       // Sin ficha no entra nadie, y ADMIN_GLOBAL ya entra en un sitio general: no hace falta más.
       if (!datos.ficha.existe || datos.ficha.rol === 'ADMIN_GLOBAL') return datos;
 
-      const tenants = await listarTenants(request);
+      const ahoraS = Math.floor(ahora() / 1000);
+      if (!cacheTenants.ids || cacheTenants.caducaS <= ahoraS) {
+        cacheTenants = { ids: await listarTenants(request), caducaS: ahoraS + CACHE_TENANTS_S };
+      }
+      const tenants = cacheTenants.ids;
       for (let i = 0; i < tenants.length; i += LOTE) {
         const lote = tenants.slice(i, i + LOTE);
         const docs = await leer(lote.map((t) => `tenants/${t}/users/${uid}`), request);

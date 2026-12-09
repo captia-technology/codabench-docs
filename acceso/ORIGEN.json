@@ -1,7 +1,7 @@
 {
   "modulo": "captia-docs-acceso",
-  "version": "1.0.1",
-  "sha256": "c9009858648a29e7a52df463e813e0eb8dc05c613693bcd32590a0a3c7a6bcf7",
+  "version": "1.0.2",
+  "sha256": "5eb2cbcc4139f775dd868e84da80b99eaac0647b94446580adf19a3b5876f106",
   "canonico": "captia-technology/my-qa-captia-ai-app",
   "ruta": "acceso/"
 }

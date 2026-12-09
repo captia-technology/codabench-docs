@@ -322,6 +322,36 @@ test('repositorio: un sitio general recorre los tenants; ADMIN_GLOBAL y sin fich
   assert.equal(g.llamadas.filter((l) => l.metodo === 'GET').length, 0);
 });
 
+test('repositorio GENERAL: coste acotado con 200 y 500 tenants, y la lista de tenants se cachea 10 min', async () => {
+  for (const n of [200, 500]) {
+    const g = crearGoogleFalso();
+    let t = Date.now();
+    for (let i = 0; i < n; i++) g.docs.set(`tenants/t${String(i).padStart(4, '0')}`, { status: 'active' });
+    g.docs.set('tenant_users/u1', { role: 'USER' }); // ficha sin membresía: el peor caso, recorre todo
+    const cfg = leerEntorno(entornoPruebas());
+    const repo = crearRepositorioFirestore(cfg, crearCredencial(cfg, { fetch: g.fetch }), { fetch: g.fetch, ahora: () => t });
+    const fs = () => g.llamadas.filter((l) => l.url.includes('firestore'));
+    await repo.leerAcceso('u1', GENERAL_);
+    const listas = Math.ceil(n / 300);
+    const lotes = 1 + Math.ceil(n / 100);
+    assert.equal(fs().filter((l) => l.metodo === 'GET').length, listas, `${n}: listas`);
+    assert.equal(fs().filter((l) => l.metodo === 'POST').length, lotes, `${n}: lotes`);
+    // Segunda revalidación dentro de los 10 min: sin listar, y una membresía nueva se ve en el acto.
+    g.docs.set(`tenants/t${String(n - 1).padStart(4, '0')}/users/u1`, { status: 'active' });
+    g.llamadas.length = 0;
+    t += 5 * 60_000;
+    const d = await repo.leerAcceso('u1', GENERAL_);
+    assert.ok(d.membresias.some((m) => m.estado === 'active'), `${n}: la membresía nueva cuenta sin esperar`);
+    assert.equal(fs().filter((l) => l.metodo === 'GET').length, 0, `${n}: lista cacheada`);
+    // Un tenant creado después aparece al caducar la caché.
+    g.docs.set('tenants/znuevo/users/u2', { status: 'active' });
+    g.docs.set('tenant_users/u2', { role: 'USER' });
+    assert.equal((await repo.leerAcceso('u2', GENERAL_)).membresias.length, 0, 'aún no cuenta: se deniega de más, nunca de menos');
+    t += 6 * 60_000;
+    assert.equal((await repo.leerAcceso('u2', GENERAL_)).membresias.length, 1, 'pasados 10 min, cuenta');
+  }
+});
+
 test('repositorio: Firestore caído es transitorio; un uid con «/» es explícito', async () => {
   const g = crearGoogleFalso();
   await assert.rejects(repositorio(g).leerAcceso('a/b', PRIVADO), (e) => e instanceof ErrorExplicito);
